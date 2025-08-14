@@ -1769,6 +1769,37 @@ date_default_timezone_set('America/Sao_Paulo');
             carregarDadosAno();
           }
         });
+        $('#btnEmitirDas').on('click', function(e) {
+          e.preventDefault();
+          
+          // Verificar se há períodos selecionados
+          var periodosSlelecionados = $('.paSelecionado:checked');
+          
+          if (periodosSlelecionados.length === 0) {
+            Notificacao.Show('error', 'Selecione pelo menos um período para gerar o DAS.');
+            return;
+          }
+          
+          var l = Ladda.create(document.querySelector('#btnEmitirDas'));
+          l.start();
+          
+          // Pegar o primeiro período selecionado para exemplo
+          var primeiroPeriodo = periodosSlelecionados.first().closest('tr').find('td:nth-child(2)').text();
+          
+          // Converter "Janeiro/2025" para "2025-01"
+          var meses = {
+            'Janeiro': '01', 'Fevereiro': '02', 'Março': '03', 'Abril': '04',
+            'Maio': '05', 'Junho': '06', 'Julho': '07', 'Agosto': '08',
+            'Setembro': '09', 'Outubro': '10', 'Novembro': '11', 'Dezembro': '12'
+          };
+          
+          var partes = primeiroPeriodo.split('/');
+          var competencia = partes[1] + '-' + meses[partes[0]];
+          
+          // Redirecionar para a página de geração de DAS
+          window.location.href = 'gerar_das.php?competencia=' + competencia;
+        });
+        
         $('#btnOk').on('click', function(e)
         {
           e.preventDefault();
