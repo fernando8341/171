@@ -103,7 +103,7 @@ if ($http_code == 200 && isset($retornoData['success']) && $retornoData['success
         <li class="list-group-item">
           <ul class="list-inline">
             <li>
-              <strong>CNPJ:</strong> <?php echo $_SESSION['cnpj'] ?>
+              <strong>CNPJ:</strong> <?php echo $_SESSION['cnpj_formatted'] ?? $_SESSION['cnpj'] ?>
             </li>
             <li>
               <strong>Nome:</strong> <?php echo $_SESSION['nome'] ?>
