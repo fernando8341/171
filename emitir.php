@@ -1,28 +1,44 @@
 <?php
 session_start();
 $_SESSION['cnpj'] = $_POST['cnpj'];
-$newPJ            = str_replace(array('.','/','-'),'',$_SESSION['cnpj']);
-$curl             = curl_init();
-$api_key          = "a54ebfca-c474-4716-b418-340f0a2b1902-4b1c855c-1ee0-45bd-8564-bce8f4791b4a";
-$tax_id           = $newPJ;
-$cnpja_url        = "https://api.cnpja.com/office/";
+$newPJ = str_replace(array('.','/','-'),'',$_SESSION['cnpj']);
+
+// Usar a nova API FastAPI
+$api_url = "https://api-emissor-mei.preview.emergentagent.com/api/cnpj/consultar";
+
+$curl = curl_init();
 curl_setopt_array($curl, array(
-  CURLOPT_URL            => $cnpja_url.$tax_id,
+  CURLOPT_URL            => $api_url,
   CURLOPT_RETURNTRANSFER => true,
   CURLOPT_ENCODING       => "",
   CURLOPT_MAXREDIRS      => 10,
-  CURLOPT_TIMEOUT        => 300,
+  CURLOPT_TIMEOUT        => 30,
   CURLOPT_FOLLOWLOCATION => true,
   CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_1_1,
-  CURLOPT_CUSTOMREQUEST  => "GET",
+  CURLOPT_CUSTOMREQUEST  => "POST",
   CURLOPT_HTTPHEADER     => array(
-    "Authorization: ".$api_key
+    "Content-Type: application/json"
   ),
+  CURLOPT_POSTFIELDS     => json_encode(array("cnpj" => $newPJ))
 ));
-$response    = curl_exec($curl);
-$retornoData = json_decode($response,true);
+
+$response = curl_exec($curl);
+$http_code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 curl_close($curl);
-$_SESSION['nome'] = $retornoData['company']['name'];
+
+$retornoData = json_decode($response, true);
+
+if ($http_code == 200 && isset($retornoData['success']) && $retornoData['success']) {
+    $_SESSION['nome'] = $retornoData['data']['company_name'];
+    $_SESSION['cnpj_formatted'] = $retornoData['data']['formatted_cnpj'];
+} else {
+    // Fallback - caso a API não funcione
+    $_SESSION['nome'] = "Empresa não encontrada";
+    $_SESSION['cnpj_formatted'] = $newPJ;
+    
+    // Log do erro para debug
+    error_log("Erro na consulta CNPJ: " . ($retornoData['detail'] ?? 'Erro desconhecido'));
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt-br" style="" class=" js flexbox flexboxlegacy canvas canvastext webgl no-touch geolocation postmessage no-websqldatabase indexeddb hashchange history draganddrop websockets rgba hsla multiplebgs backgroundsize borderimage borderradius boxshadow textshadow opacity cssanimations csscolumns cssgradients cssreflections csstransforms csstransforms3d csstransitions fontface generatedcontent video audio localstorage sessionstorage webworkers no-applicationcache svg inlinesvg smil svgclippaths">
